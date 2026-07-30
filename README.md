@@ -2,26 +2,26 @@
 
 ## Overview
 
-Grammarly Logo Detection for Online Proctoring is a computer vision based proof-of-concept (POC) developed to detect the presence of the Grammarly browser extension icon in screenshots. The system is intended to assist online proctoring applications by identifying whether Grammarly is active during an online examination.
+Grammarly Logo Detection for Online Proctoring is a computer vision-based proof-of-concept (POC) developed to detect the presence of the Grammarly browser extension icon in browser screenshots. The system is designed to assist online proctoring applications by identifying whether Grammarly is active during an online examination.
 
-Instead of relying solely on template matching or deep learning, this project uses a hybrid approach that combines classical image processing, machine learning, structural verification, and multi-scale analysis to improve detection accuracy while reducing false positives.
+Instead of relying solely on template matching or deep learning, this project combines classical image processing, machine learning, and multiple verification techniques to improve detection accuracy while minimizing false positives.
 
-The detector processes a screenshot, extracts potential Grammarly logo candidates, evaluates them using multiple verification stages, and reports whether the Grammarly logo is present.
+The detector processes a browser screenshot, extracts potential Grammarly logo candidates, verifies them through multiple stages, and reports whether Grammarly is detected.
 
 ---
 
 # Features
 
 - Detects Grammarly logo from browser screenshots
-- Multi-scale logo detection for different zoom levels
-- Green color based candidate extraction
+- Multi-scale logo detection
+- Green color-based candidate extraction
 - HOG (Histogram of Oriented Gradients) feature extraction
-- Support Vector Machine (SVM) based classification
+- Support Vector Machine (SVM) classifier
 - Structural similarity verification
 - Inner "G" pattern verification
 - Tiny logo cross-scale verification
 - Non-Maximum Suppression (NMS)
-- Bounding box visualization for detected logos
+- Bounding box visualization
 
 ---
 
@@ -35,27 +35,36 @@ The detector processes a screenshot, extracts potential Grammarly logo candidate
 - Ultralytics YOLO
 - Joblib
 - Pillow
+- Git
+- GitHub
 
 ---
 
 # Project Structure
 
 ```
-GRAMMERLY_DETECTION/
+Grammarly-Logo-Detection/
 │
-├── annotations/                     # Annotation files
-├── classifier_dataset/              # Grammarly reference dataset
-├── dataset/                         # Training dataset
-├── runs/                            # YOLO training results
-├── sample_images/                   # Sample screenshots
+├── annotations/
+├── classifier_dataset/
+│   ├── grammarly/
+│   ├── grammarly_augmented/
+│   └── not_grammarly/
 │
-├── augment_grammarly.py             # Dataset augmentation
-├── collect_candidates.py            # Candidate extraction
-├── detect_grammarly.py              # Main detection program
-├── train_classifier.py              # SVM classifier training
-├── grammarly_classifier.pkl         # Trained classifier
-├── yolo11n.pt                       # YOLO model
-├── data.yaml                        # Dataset configuration
+├── dataset/
+│   ├── images/
+│   └── labels/
+│
+├── runs/
+├── sample_images/
+│
+├── augment_grammarly.py
+├── collect_candidates.py
+├── detect_grammarly.py
+├── train_classifier.py
+├── grammarly_classifier.pkl
+├── yolo11n.pt
+├── data.yaml
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -64,8 +73,6 @@ GRAMMERLY_DETECTION/
 ---
 
 # Detection Pipeline
-
-The complete detection pipeline is shown below.
 
 ```
 Browser Screenshot
@@ -108,110 +115,88 @@ Final Grammarly Detection
 
 # Working Principle
 
-The detector operates in multiple stages.
+## 1. Screenshot Input
 
-### 1. Screenshot Input
-
-The user provides a browser screenshot for analysis.
+The detector accepts a browser screenshot for analysis.
 
 ---
 
-### 2. Website Region Selection
+## 2. Website Region Selection
 
-Only the browser content region is analysed while ignoring unnecessary screen areas.
-
----
-
-### 3. Green Candidate Extraction
-
-Since the Grammarly logo contains a characteristic green color, HSV color thresholding is used to extract green regions.
+Only the browser content area is analyzed while unnecessary regions are ignored.
 
 ---
 
-### 4. Candidate Filtering
+## 3. Green Candidate Extraction
+
+The Grammarly logo contains a distinctive green color. HSV color thresholding is used to identify potential candidate regions.
+
+---
+
+## 4. Candidate Filtering
 
 Contours are extracted from the binary mask.
 
-Candidates are filtered using:
+Candidates are filtered based on:
 
-- Minimum size
-- Maximum size
+- Size
 - Aspect ratio
 - Fill ratio
 
-This significantly reduces unnecessary regions.
+This reduces the number of false candidate regions.
 
 ---
 
-### 5. Multi-Scale Detection
+## 5. Multi-Scale Detection
 
-Each screenshot is scanned at multiple scales.
-
-Current scales:
-
-- 1x
-- 2x
-- 3x
-- 4x
-
-This improves detection of small Grammarly icons.
+The detector evaluates candidates across multiple image scales to improve the detection of small Grammarly icons.
 
 ---
 
-### 6. HOG Feature Extraction
+## 6. HOG Feature Extraction
 
-Histogram of Oriented Gradients (HOG) features are extracted from every candidate.
-
-These features describe the shape and edge information of the candidate region.
+Histogram of Oriented Gradients (HOG) features are extracted from each candidate to describe its shape.
 
 ---
 
-### 7. SVM Classification
+## 7. SVM Classification
 
-The extracted HOG features are passed to a trained Support Vector Machine classifier.
-
-The classifier predicts the probability of the candidate belonging to the Grammarly class.
+The trained Support Vector Machine classifier predicts whether a candidate resembles the Grammarly logo.
 
 ---
 
-### 8. Structural Similarity Verification
+## 8. Structural Similarity Verification
 
-Candidates passing the classifier are compared against reference Grammarly icons using structural descriptors.
-
-This stage helps reject visually similar icons.
+Candidates are compared against reference Grammarly icons to validate their overall structure.
 
 ---
 
-### 9. Inner "G" Verification
+## 9. Inner "G" Verification
 
-The detector verifies the internal white "G" pattern present inside the Grammarly logo.
-
-This significantly reduces false detections.
+The detector verifies the characteristic white "G" pattern inside the Grammarly logo.
 
 ---
 
-### 10. Tiny Logo Verification
+## 10. Tiny Logo Verification
 
-Small Grammarly icons are validated across multiple image scales.
-
-A tiny logo is accepted only if it is consistently detected at multiple scales.
+Small logo detections are validated across multiple image scales to reduce false positives.
 
 ---
 
-### 11. Non-Maximum Suppression
+## 11. Non-Maximum Suppression
 
-Overlapping detections are merged using Non-Maximum Suppression (NMS).
+Overlapping detections are merged into a single final detection.
 
 ---
 
-### 12. Final Result
+## 12. Final Output
 
-The detector outputs:
+The detector reports:
 
 - Grammarly Detected / Not Detected
-- Detection confidence
+- Confidence score
 - Verification scores
-- Bounding box
+- Bounding box location
 
 ---
 
@@ -219,25 +204,25 @@ The detector outputs:
 
 ## Prerequisites
 
-Before running the project, install:
+Install the following before running the project:
 
 - Python 3.11 or later
 - Git (optional)
 
 ---
 
-## Clone Repository
+## Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd GRAMMERLY_DETECTION
+git clone https://github.com/Siri13-10-2005/Grammarly-Logo-Detection.git
+cd Grammarly-Logo-Detection
 ```
 
-or download the ZIP file.
+Alternatively, download the ZIP file from GitHub and extract it.
 
 ---
 
-## Create Virtual Environment
+## Create a Virtual Environment
 
 ```bash
 python -m venv venv
@@ -245,7 +230,7 @@ python -m venv venv
 
 ---
 
-## Activate Environment
+## Activate the Virtual Environment
 
 ### Windows PowerShell
 
@@ -269,7 +254,7 @@ pip install -r requirements.txt
 
 ---
 
-# How to Run
+# Running the Detector
 
 Run the detector using:
 
@@ -277,16 +262,16 @@ Run the detector using:
 python detect_grammarly.py <image_path>
 ```
 
-Example:
+### Example
 
 ```bash
-python detect_grammarly.py sample_images/test18.png
+python detect_grammarly.py sample_images/test10.png
 ```
 
-Another example:
+or
 
 ```bash
-python detect_grammarly.py google_docs_test.png
+python detect_grammarly.py sample_images/google_docs_test.png
 ```
 
 ---
@@ -295,15 +280,14 @@ python detect_grammarly.py google_docs_test.png
 
 The detector displays:
 
-- Screenshot information
-- Candidate statistics
+- Detection status
 - SVM probability
 - Structural similarity score
-- Inner-G similarity score
+- Inner "G" verification score
 - Final confidence score
-- Grammarly detection status
+- Bounding box coordinates
 
-If Grammarly is detected, the detected logo is highlighted using a red bounding box.
+When Grammarly is detected, the detected logo is highlighted with a red bounding box.
 
 ---
 
@@ -315,7 +299,7 @@ To retrain the classifier:
 python train_classifier.py
 ```
 
-The trained model is stored as:
+The trained classifier is saved as:
 
 ```
 grammarly_classifier.pkl
@@ -345,13 +329,23 @@ python augment_grammarly.py
 
 # Sample Images
 
-Example screenshots are provided inside:
+Example screenshots are provided in:
 
 ```
 sample_images/
 ```
 
-These screenshots can be used for testing the detector.
+These can be used to test the detector.
+
+---
+
+# Requirements
+
+Install all required Python packages:
+
+```bash
+pip install -r requirements.txt
+```
 
 ---
 
@@ -359,7 +353,7 @@ These screenshots can be used for testing the detector.
 
 - Extremely small Grammarly logos may not always be detected.
 - Detection accuracy depends on screenshot quality.
-- The detector is designed specifically for Grammarly logo detection.
+- Designed specifically for Grammarly logo detection.
 - Additional training images may improve robustness for unseen logo variations.
 
 ---
@@ -369,12 +363,22 @@ These screenshots can be used for testing the detector.
 - Real-time screen monitoring
 - Browser extension integration
 - Video frame detection
-- Deep learning based logo detection
+- Deep learning-based logo detection
 - Detection of additional writing assistant tools
 - Improved tiny logo recognition
 
 ---
 
+# Repository
+
+GitHub Repository:
+
+**https://github.com/Siri13-10-2005/Grammarly-Logo-Detection**
+
+---
+
 # Author
+
+**Siri A.K.**
 
 Developed as an internship proof-of-concept project for Grammarly logo detection in online proctoring systems.
