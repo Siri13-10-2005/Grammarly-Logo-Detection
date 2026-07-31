@@ -133,19 +133,13 @@ Final Grammarly Detection
 
 The detector accepts a browser screenshot for analysis.
 
----
-
 ### 2. Website Region Selection
 
 Only the browser content area is analyzed while unnecessary regions are ignored.
 
----
-
 ### 3. Green Candidate Extraction
 
 The Grammarly logo contains a distinctive green color. HSV color thresholding is used to identify potential candidate regions.
-
----
 
 ### 4. Candidate Filtering
 
@@ -159,49 +153,33 @@ Candidates are filtered based on:
 
 This reduces the number of false candidate regions.
 
----
-
 ### 5. Multi-Scale Detection
 
 The detector evaluates candidates across multiple image scales to improve the detection of small Grammarly icons.
-
----
 
 ### 6. HOG Feature Extraction
 
 Histogram of Oriented Gradients (HOG) features are extracted from each candidate to describe its shape.
 
----
-
 ### 7. SVM Classification
 
-The trained Support Vector Machine classifier predicts whether a candidate resembles the Grammarly logo.
-
----
+The trained Support Vector Machine (SVM) classifier predicts whether a candidate resembles the Grammarly logo.
 
 ### 8. Structural Similarity Verification
 
 Candidates are compared against reference Grammarly icons to validate their overall structure.
 
----
-
 ### 9. Inner "G" Verification
 
 The detector verifies the characteristic white "G" pattern inside the Grammarly logo.
-
----
 
 ### 10. Tiny Logo Verification
 
 Small logo detections are validated across multiple image scales to reduce false positives.
 
----
-
 ### 11. Non-Maximum Suppression
 
 Overlapping detections are merged into a single final detection.
-
----
 
 ### 12. Final Output
 
@@ -242,15 +220,11 @@ cd Grammarly-Logo-Detection
 
 Alternatively, download the ZIP file from GitHub and extract it.
 
----
-
 ### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
-
----
 
 ### 3. Activate the Virtual Environment
 
@@ -272,8 +246,6 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
----
-
 ### 4. Install Dependencies
 
 ```bash
@@ -284,7 +256,7 @@ pip install -r requirements.txt
 
 ## Running the Detector
 
-Run the detector using:
+Once the dependencies are installed, you can run the detector using either the provided sample images or your own browser screenshots.
 
 ```bash
 python detect_grammarly.py <image_path>
@@ -366,16 +338,6 @@ sample_images/
 ```
 
 These images can be used to test the detector.
-
----
-
-## Requirements
-
-Install all required Python packages:
-
-```bash
-pip install -r requirements.txt
-```
 
 ---
 
