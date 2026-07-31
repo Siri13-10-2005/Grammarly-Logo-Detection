@@ -10,7 +10,13 @@ The detector processes a browser screenshot, extracts potential Grammarly logo c
 
 ---
 
-# Features
+## Objective
+
+The objective of this proof-of-concept is to detect the Grammarly browser extension icon from browser screenshots for use in online examination proctoring systems. The detector combines classical computer vision techniques with machine learning-based verification to improve detection accuracy while reducing false positives.
+
+---
+
+## Features
 
 - Detects Grammarly logo from browser screenshots
 - Multi-scale logo detection
@@ -25,9 +31,14 @@ The detector processes a browser screenshot, extracts potential Grammarly logo c
 
 ---
 
-# Technologies Used
+## Technologies Used
+
+### Programming Language
 
 - Python
+
+### Computer Vision & Machine Learning
+
 - OpenCV
 - NumPy
 - Scikit-image
@@ -35,14 +46,17 @@ The detector processes a browser screenshot, extracts potential Grammarly logo c
 - Ultralytics YOLO
 - Joblib
 - Pillow
+
+### Development Tools
+
 - Git
 - GitHub
 
 ---
 
-# Project Structure
+## Project Structure
 
-```
+```text
 Grammarly-Logo-Detection/
 │
 ├── annotations/
@@ -72,9 +86,9 @@ Grammarly-Logo-Detection/
 
 ---
 
-# Detection Pipeline
+## Detection Pipeline
 
-```
+```text
 Browser Screenshot
         │
         ▼
@@ -113,105 +127,113 @@ Final Grammarly Detection
 
 ---
 
-# Working Principle
+## Working Principle
 
-## 1. Screenshot Input
+### 1. Screenshot Input
 
 The detector accepts a browser screenshot for analysis.
 
 ---
 
-## 2. Website Region Selection
+### 2. Website Region Selection
 
 Only the browser content area is analyzed while unnecessary regions are ignored.
 
 ---
 
-## 3. Green Candidate Extraction
+### 3. Green Candidate Extraction
 
 The Grammarly logo contains a distinctive green color. HSV color thresholding is used to identify potential candidate regions.
 
 ---
 
-## 4. Candidate Filtering
+### 4. Candidate Filtering
 
 Contours are extracted from the binary mask.
 
 Candidates are filtered based on:
 
 - Size
-- Aspect ratio
-- Fill ratio
+- Aspect Ratio
+- Fill Ratio
 
 This reduces the number of false candidate regions.
 
 ---
 
-## 5. Multi-Scale Detection
+### 5. Multi-Scale Detection
 
 The detector evaluates candidates across multiple image scales to improve the detection of small Grammarly icons.
 
 ---
 
-## 6. HOG Feature Extraction
+### 6. HOG Feature Extraction
 
 Histogram of Oriented Gradients (HOG) features are extracted from each candidate to describe its shape.
 
 ---
 
-## 7. SVM Classification
+### 7. SVM Classification
 
 The trained Support Vector Machine classifier predicts whether a candidate resembles the Grammarly logo.
 
 ---
 
-## 8. Structural Similarity Verification
+### 8. Structural Similarity Verification
 
 Candidates are compared against reference Grammarly icons to validate their overall structure.
 
 ---
 
-## 9. Inner "G" Verification
+### 9. Inner "G" Verification
 
 The detector verifies the characteristic white "G" pattern inside the Grammarly logo.
 
 ---
 
-## 10. Tiny Logo Verification
+### 10. Tiny Logo Verification
 
 Small logo detections are validated across multiple image scales to reduce false positives.
 
 ---
 
-## 11. Non-Maximum Suppression
+### 11. Non-Maximum Suppression
 
 Overlapping detections are merged into a single final detection.
 
 ---
 
-## 12. Final Output
+### 12. Final Output
 
 The detector reports:
 
 - Grammarly Detected / Not Detected
-- Confidence score
-- Verification scores
-- Bounding box location
+- Confidence Score
+- SVM Probability
+- Structural Similarity Score
+- Inner "G" Verification Score
+- Bounding Box Coordinates
 
 ---
 
-# Installation
-
 ## Prerequisites
 
-Install the following before running the project:
+Before running the project, ensure the following software is installed:
 
 - Python 3.11 or later
 - Git (optional)
 
+Verify the installation:
+
+```bash
+python --version
+```
+
 ---
 
-## Clone the Repository
+## Installation
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Siri13-10-2005/Grammarly-Logo-Detection.git
@@ -222,7 +244,7 @@ Alternatively, download the ZIP file from GitHub and extract it.
 
 ---
 
-## Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
@@ -230,23 +252,29 @@ python -m venv venv
 
 ---
 
-## Activate the Virtual Environment
+### 3. Activate the Virtual Environment
 
-### Windows PowerShell
+#### Windows PowerShell
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Windows Command Prompt
+#### Windows Command Prompt
 
 ```cmd
 venv\Scripts\activate
 ```
 
+#### Linux/macOS
+
+```bash
+source venv/bin/activate
+```
+
 ---
 
-## Install Dependencies
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -254,7 +282,7 @@ pip install -r requirements.txt
 
 ---
 
-# Running the Detector
+## Running the Detector
 
 Run the detector using:
 
@@ -274,24 +302,26 @@ or
 python detect_grammarly.py sample_images/google_docs_test.png
 ```
 
----
-
-# Output
-
-The detector displays:
-
-- Detection status
-- SVM probability
-- Structural similarity score
-- Inner "G" verification score
-- Final confidence score
-- Bounding box coordinates
-
-When Grammarly is detected, the detected logo is highlighted with a red bounding box.
+The detector analyzes the screenshot, displays the processed image with detected Grammarly logo regions highlighted using bounding boxes, and prints the detection results in the console.
 
 ---
 
-# Training the Classifier
+## Output
+
+The detector provides:
+
+- Grammarly Detection Status
+- SVM Probability
+- Structural Similarity Score
+- Inner "G" Verification Score
+- Final Confidence Score
+- Bounding Box Coordinates
+
+When Grammarly is detected, the logo is highlighted using a red bounding box.
+
+---
+
+## Training the Classifier
 
 To retrain the classifier:
 
@@ -301,15 +331,15 @@ python train_classifier.py
 
 The trained classifier is saved as:
 
-```
+```text
 grammarly_classifier.pkl
 ```
 
 ---
 
-# Candidate Extraction
+## Candidate Extraction
 
-Generate candidate logo regions:
+Generate candidate logo regions using:
 
 ```bash
 python collect_candidates.py
@@ -317,7 +347,7 @@ python collect_candidates.py
 
 ---
 
-# Dataset Augmentation
+## Dataset Augmentation
 
 Generate augmented Grammarly samples:
 
@@ -327,19 +357,19 @@ python augment_grammarly.py
 
 ---
 
-# Sample Images
+## Sample Images
 
-Example screenshots are provided in:
+Example screenshots are available in:
 
-```
+```text
 sample_images/
 ```
 
-These can be used to test the detector.
+These images can be used to test the detector.
 
 ---
 
-# Requirements
+## Requirements
 
 Install all required Python packages:
 
@@ -349,7 +379,7 @@ pip install -r requirements.txt
 
 ---
 
-# Limitations
+## Limitations
 
 - Extremely small Grammarly logos may not always be detected.
 - Detection accuracy depends on screenshot quality.
@@ -358,7 +388,7 @@ pip install -r requirements.txt
 
 ---
 
-# Future Improvements
+## Future Improvements
 
 - Real-time screen monitoring
 - Browser extension integration
@@ -369,15 +399,13 @@ pip install -r requirements.txt
 
 ---
 
-# Repository
+## License
 
-GitHub Repository:
-
-**https://github.com/Siri13-10-2005/Grammarly-Logo-Detection**
+This project was developed for educational and internship purposes.
 
 ---
 
-# Author
+## Author
 
 **Siri A.K.**
 
